@@ -506,6 +506,21 @@ body.admin-unlocked .album-zoom-hint{display:none;}
 /* ─── STATS VIEW ────────────────────────────────────────────────────────── */
 #statsView{display:none;}
 #statsView.active{display:block;}
+#contactView{display:none;}
+#contactView.active{display:block;}
+.contact-wrap{max-width:620px;margin:0 auto;padding:48px 24px 72px;}
+.contact-title{font-family:'Cormorant Garant',serif;font-size:36px;font-weight:300;color:var(--gold);margin-bottom:6px;}
+.contact-sub{font-family:'Inter',sans-serif;font-size:13px;color:var(--text3);margin-bottom:36px;line-height:1.6;}
+.cf-row{margin-bottom:18px;}
+.cf-label{display:block;font-family:'Inter',sans-serif;font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin-bottom:6px;}
+.cf-input,.cf-textarea{width:100%;box-sizing:border-box;background:var(--card);border:1px solid var(--border);border-radius:6px;padding:10px 14px;color:var(--text1);font-family:'Inter',sans-serif;font-size:14px;outline:none;transition:border-color .2s;}
+.cf-input:focus,.cf-textarea:focus{border-color:var(--gold);}
+.cf-textarea{resize:vertical;min-height:120px;}
+.cf-btn{display:inline-block;margin-top:8px;padding:11px 32px;background:var(--gold);color:#1a1a1a;font-family:'Inter',sans-serif;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;border:none;border-radius:6px;cursor:pointer;transition:opacity .2s;}
+.cf-btn:disabled{opacity:.5;cursor:default;}
+.cf-status{margin-top:14px;font-family:'Inter',sans-serif;font-size:13px;min-height:20px;}
+.cf-status.ok{color:#6dbf8a;}
+.cf-status.err{color:#e07070;}
 .stats-wrap{max-width:1100px;margin:0 auto;padding:40px 20px 60px;}
 .stats-section-title{
   font-family:'Cormorant Garant',serif;font-size:28px;font-weight:300;
@@ -982,6 +997,7 @@ body.admin-unlocked .album-zoom-hint{display:none;}
     <button class="nav-tab" onclick="showView('treeView',this)" role="tab">🌳 Family Tree</button>
     <button class="nav-tab" onclick="showView('albumView',this)" role="tab">📷 Album</button>
     <button class="nav-tab" onclick="showView('statsView',this)" role="tab">📊 Statistics</button>
+    <button class="nav-tab" onclick="showView('contactView',this)" role="tab">✉ Contact</button>
   </nav>
 </header>
 
@@ -1139,6 +1155,33 @@ body.admin-unlocked .album-zoom-hint{display:none;}
 <!-- ══ STATS VIEW ═══════════════════════════════════════════════════════════ -->
 <div id="statsView" class="view">
   <div class="stats-wrap" id="statsWrap"></div>
+</div>
+
+<div id="contactView" class="view">
+  <div class="contact-wrap">
+    <div class="contact-title">Contact</div>
+    <p class="contact-sub">Use this form to share a correction, contribute a family detail, or get in touch with the site administrator. Your message will be received privately.</p>
+    <form id="contactForm" onsubmit="submitContactForm(event)">
+      <div class="cf-row">
+        <label class="cf-label" for="cf_name">Your name</label>
+        <input class="cf-input" id="cf_name" name="name" type="text" placeholder="Full name" required>
+      </div>
+      <div class="cf-row">
+        <label class="cf-label" for="cf_email">Your email (so we can reply)</label>
+        <input class="cf-input" id="cf_email" name="email" type="email" placeholder="email@example.com" required>
+      </div>
+      <div class="cf-row">
+        <label class="cf-label" for="cf_subject">Subject</label>
+        <input class="cf-input" id="cf_subject" name="subject" type="text" placeholder="e.g. Correction to a family record">
+      </div>
+      <div class="cf-row">
+        <label class="cf-label" for="cf_message">Message</label>
+        <textarea class="cf-textarea" id="cf_message" name="message" placeholder="Your message..." required></textarea>
+      </div>
+      <button class="cf-btn" id="cfSubmitBtn" type="submit">Send Message</button>
+      <div class="cf-status" id="cfStatus"></div>
+    </form>
+  </div>
 </div>
 
 <!-- ══ PHOTO LIGHTBOX ═══════════════════════════════════════════════════════ -->
@@ -3689,6 +3732,52 @@ window.downloadPosterPNG = async function(){
   finally{ btn.textContent=old; btn.disabled=false; }
 };
 })();
+</script>
+
+<!-- ══ CONTACT FORM ══════════════════════════════════════════════════════ -->
+<script>
+/* Replace CONTACT_ENDPOINT with the deployed Google Apps Script web app URL.
+   The endpoint is never shown in the visible page — only in the HTML source
+   for the administrator. */
+const CONTACT_ENDPOINT = 'REPLACE_WITH_APPS_SCRIPT_URL';
+
+async function submitContactForm(e) {
+  e.preventDefault();
+  const btn = document.getElementById('cfSubmitBtn');
+  const status = document.getElementById('cfStatus');
+  const form = document.getElementById('contactForm');
+  btn.disabled = true;
+  btn.textContent = 'Sending...';
+  status.className = 'cf-status';
+  status.textContent = '';
+  const payload = {
+    name:    document.getElementById('cf_name').value.trim(),
+    email:   document.getElementById('cf_email').value.trim(),
+    subject: document.getElementById('cf_subject').value.trim() || '(no subject)',
+    message: document.getElementById('cf_message').value.trim()
+  };
+  try {
+    const res = await fetch(CONTACT_ENDPOINT, {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    });
+    const json = await res.json();
+    if (json.result === 'ok') {
+      status.className = 'cf-status ok';
+      status.textContent = 'Thank you - your message has been sent.';
+      form.reset();
+    } else {
+      throw new Error(json.error || 'Unknown error');
+    }
+  } catch(err) {
+    status.className = 'cf-status err';
+    status.textContent = 'Sorry, something went wrong. Please try again later.';
+    console.error('Contact form error:', err);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Send Message';
+  }
+}
 </script>
 
 </body>
