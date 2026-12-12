@@ -5,6 +5,9 @@
   },
   "5": {
     "grave_inscription": "Rest in Peace\nKOSHY VARKEY\nCHENATHARA\n- Born: 15 June 1916\n- Died: 20 January 1990",
-    "grave_photo": "https://raw.githubusercontent.com/Mavelikara/Chenathara/main/photos/mxkoxfc9-vfe6a0.jpg"
+    "grave_photo": "https://raw.githubusercontent.com/Mavelikara/Chenathara/main/photos/mxkoxfc9-vfe6a0.jpg",
+    "death_place": "Palad, Manimooly, Malabar",
+    "burial_place": "C.S.I Olviate Church",
+    "burial_gps": "11.363991188855826, 76.32749235135792"
   }
 }
